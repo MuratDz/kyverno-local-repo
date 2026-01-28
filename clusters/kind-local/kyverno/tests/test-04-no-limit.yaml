@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-no-limit
+  namespace: mpdevops-craml-develop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-no-limit
+  template:
+    metadata:
+      labels:
+        app: test-no-limit
+    spec:
+      containers:
+      - name: app
+        image: eclipse-temurin:11-jre-focal
+        # limits.memory отсутствует!
+        ports:
+        - containerPort: 8080

@@ -1,0 +1,31 @@
+# глобальные настройки чарта
+registry: ~
+imagePullSecrets: []
+
+# Kyverno должен уметь работать с Kubernetes 1.30.10
+# Для kind обычно достаточно значений по умолчанию чарта 3.5.2.
+admissionController:
+  replicas: 1
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+backgroundController:
+  replicas: 1
+
+cleanupController:
+  replicas: 1
+
+reportsController:
+  replicas: 1
+
+# В локальном кластере обычно не требуется особая высокодоступность
+features:
+  policyReports:
+    enabled: true
+  policyExceptions:
+    enabled: true

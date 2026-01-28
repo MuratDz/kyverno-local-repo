@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-xmx-ok
+  namespace: mpdevops-craml-develop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-xmx-ok
+  template:
+    metadata:
+      labels:
+        app: test-xmx-ok
+    spec:
+      containers:
+      - name: app
+        image: eclipse-temurin:11-jre-focal
+        resources:
+          limits:
+            memory: "1Gi"
+        env:
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xmx512m"
+        ports:
+        - containerPort: 8080

@@ -1,0 +1,80 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: mutate-java-tool-options
+  annotations:
+    pod-policies.kyverno.io/autogen-controllers: none
+    policies.kyverno.io/title: Normalize JAVA_TOOL_OPTIONS to -Xmx
+    policies.kyverno.io/category: Java
+    policies.kyverno.io/severity: medium
+    kyverno.io/kyverno-version: 1.15.2
+    kyverno.io/kubernetes-version: "1.30.10"
+spec:
+  rules:
+    - name: normalize-java-tool-options
+      match:
+        any:
+        - resources:
+            kinds:
+              - Deployment
+            namespaces:
+              - mpdevops-craml-develop
+      exclude:
+        # ваши текущие исключения...
+        any:
+        - resources:
+            kinds:
+            - Deployment
+            selector:
+              matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - akhq
+                  - pgbouncer
+        - resources:
+            kinds:
+            - Deployment
+            selector:
+              matchExpressions:
+              - key: cnpg.io/poolerName
+                operator: In
+                values:
+                  - "pgbouncer-16"
+        - resources:
+            kinds:
+            - Deployment
+            selector:
+              matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - cp-kafka-connect
+                  - connect-debezium
+      mutate:
+        foreach:
+          - list: "request.object.spec.template.spec.containers"
+            preconditions:
+              all:
+              # Есть limits.memory
+              - key: "{{element.resources.limits.memory || ''}}"
+                operator: NotEquals
+                value: ""
+              # НЕ содержит -Xmx***m (условие 1)
+              - key: "{{regex_replace(element.env[?name=='JAVA_TOOL_OPTIONS'].value || '', '-Xmx[0-9]+m', '')}}"
+                operator: NotEquals
+                value: ""
+            patchStrategicMerge:
+              env:
+              # Удаляем старую JAVA_TOOL_OPTIONS (если есть)
+              - name: JAVA_TOOL_OPTIONS
+                value: |-
+                  -Xmx{{floor(
+                    (to_number(element.env[?contains(name,'MaxRAMPercentage')].value || '25') / 100) *
+                    (
+                      to_number(regex_replace(element.resources.limits.memory, `Gi$`, '')) * 1024 ||
+                      to_number(regex_replace(element.resources.limits.memory, `Mi$`, '')) ||
+                      to_number(element.resources.limits.memory) ||
+                      1024
+                    )
+                  )}}m

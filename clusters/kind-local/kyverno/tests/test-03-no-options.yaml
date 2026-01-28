@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-no-options
+  namespace: mpdevops-craml-develop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-no-options
+  template:
+    metadata:
+      labels:
+        app: test-no-options
+    spec:
+      containers:
+      - name: app
+        image: eclipse-temurin:11-jre-focal
+        resources:
+          limits:
+            memory: "512Mi"
+        ports:
+        - containerPort: 8080

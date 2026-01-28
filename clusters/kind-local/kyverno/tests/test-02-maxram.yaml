@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-maxram
+  namespace: mpdevops-craml-develop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-maxram
+  template:
+    metadata:
+      labels:
+        app: test-maxram
+    spec:
+      containers:
+      - name: app
+        image: eclipse-temurin:11-jre-focal
+        resources:
+          limits:
+            memory: "2Gi"
+        env:
+        - name: JAVA_TOOL_OPTIONS
+          value: "-XX:InitialRAMPercentage=50 -XX:MaxRAMPercentage=60"
+        ports:
+        - containerPort: 8080
